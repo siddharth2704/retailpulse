@@ -11,7 +11,7 @@ from retailpulse.config import PKG
 from retailpulse.tools.forecast import forecast_daily, seasonal_naive, wape
 from retailpulse.tools.retriever import KnowledgeBase
 from retailpulse.tools.sql_guard import SQLRejected, guard_sql
-from retailpulse.tools.warehouse import Warehouse
+from retailpulse.tools.warehouse import QueryResult, Warehouse
 
 TABLES = {"stores", "products", "daily_sales", "fuel_sales", "store_traffic", "promotions"}
 
@@ -95,3 +95,9 @@ def test_forecast_needs_enough_history() -> None:
 def test_metrics() -> None:
     assert wape(np.array([10.0, 10.0]), np.array([8.0, 12.0])) == pytest.approx(0.2)
     assert list(seasonal_naive(pd.Series(range(14)), 9)) == [7, 8, 9, 10, 11, 12, 13, 7, 8]
+
+
+def test_result_table_keeps_exact_figures() -> None:
+    md = QueryResult(sql="", columns=["store_id", "revenue", "conversion", "units"],
+                     rows=[("S16", 1619873.45, 0.23153, 1636)], row_count=1).to_markdown()
+    assert "1619873.45" in md and "0.2315" in md and "1636" in md and "e+" not in md

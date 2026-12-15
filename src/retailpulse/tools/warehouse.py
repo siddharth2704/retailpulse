@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -10,6 +11,23 @@ import duckdb
 import pandas as pd
 
 from retailpulse.tools.sql_guard import GuardedSQL, guard_sql
+
+
+def _fmt(v: Any) -> str:
+    """Plain decimals the model can quote exactly: no scientific notation, no lost digits.
+
+    Values >= 100 keep 2 decimals (money, litres); smaller ones keep 4 significant digits (ratios).
+    """
+    if v is None:
+        return ""
+    if isinstance(v, bool) or isinstance(v, int):
+        return str(v)
+    if isinstance(v, float) or type(v).__name__ == "Decimal":
+        f = float(v)
+        if math.isnan(f):
+            return ""
+        return f"{f:.2f}" if abs(f) >= 100 else f"{f:.4g}" if abs(f) >= 1e-4 or f == 0 else f"{f:.6f}"
+    return str(v)
 
 
 @dataclass
@@ -23,8 +41,8 @@ class QueryResult:
     def to_markdown(self, max_rows: int = 25) -> str:
         if not self.rows:
             return "(query returned no rows)"
-        df = pd.DataFrame(self.rows[:max_rows], columns=self.columns)
-        text = df.to_markdown(index=False, floatfmt=".4g")
+        df = pd.DataFrame([[_fmt(v) for v in row] for row in self.rows[:max_rows]], columns=self.columns)
+        text = df.to_markdown(index=False, disable_numparse=True)
         if self.row_count > max_rows:
             text += f"\n... {self.row_count - max_rows} more rows"
         return text

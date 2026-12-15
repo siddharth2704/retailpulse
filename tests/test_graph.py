@@ -107,3 +107,8 @@ def test_grounding_check_flags_invented_numbers() -> None:
     assert unverified_numbers("Conversion was 23.2% on revenue of 12,34,568 INR.", evidence) == []
     assert unverified_numbers("Conversion was 23.2% and margin 41.7%.", evidence) == ["41.7"]
     assert unverified_numbers("Top 5 stores in 2026.", evidence) == []
+
+
+def test_grounding_accepts_exact_and_lakh_forms_of_table_values() -> None:
+    evidence = "| S16 | 1619873.45 |"
+    assert unverified_numbers("S16 made 1,619,873.45 INR, about 16.2 lakh or 1.62 million.", evidence) == []

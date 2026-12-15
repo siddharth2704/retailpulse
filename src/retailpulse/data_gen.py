@@ -134,7 +134,7 @@ COMMENTS: dict[str, dict[str, str]] = {
 
 
 def _season(kind: str | None, dates: pd.DatetimeIndex) -> np.ndarray:
-    doy = dates.dayofyear.to_numpy()
+    doy = dates.day_of_year.to_numpy()
     if kind == "summer":
         return 1 + 0.30 * np.cos(2 * np.pi * (doy - 135) / 365)
     if kind == "summer_strong":
@@ -151,7 +151,7 @@ def _season(kind: str | None, dates: pd.DatetimeIndex) -> np.ndarray:
 
 
 def _dow(fmt: str, dates: pd.DatetimeIndex) -> np.ndarray:
-    weekend = dates.dayofweek.to_numpy() >= 5
+    weekend = dates.day_of_week.to_numpy() >= 5
     if fmt == "highway":
         return np.where(weekend, 1.18, 0.95)
     if fmt == "urban":
