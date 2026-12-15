@@ -23,6 +23,8 @@ Rules:
 - Give every computed column a short snake_case alias.
 - For rankings, ORDER BY the metric and LIMIT to what was asked.
 - Never SELECT * from daily_sales; aggregate it.
+- Tables have different grains: daily_sales is store x SKU x day; store_traffic is store x day; fuel_sales is store x fuel_type x day. Never join them directly. Aggregate each one to a common grain (e.g. per store, or per store and day) in its own CTE, then join the CTEs. A direct join repeats store_traffic rows once per SKU and inflates the denominator.
+- Apply a filter or exclusion only when the question asks for it. Exclude stores opened during the period ONLY for like-for-like comparisons; plain totals, rankings and ratios include every store.
 
 Reply with the SQL only, inside a ```sql code fence."""
 

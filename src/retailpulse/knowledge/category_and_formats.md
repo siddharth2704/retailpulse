@@ -19,7 +19,7 @@ Urban stores are busiest on weekdays (office traffic) and quieter at weekends.
 Residential stores are busiest at weekends and sell more Dairy & Bakery.
 
 ## New stores
-Three stores opened during the data period (S04 Jaipur in June 2025, S12 Delhi in September 2025, S18 Mumbai in February 2026). Exclude them from like-for-like comparisons.
+Three stores opened during the data period (S04 Jaipur in June 2025, S12 Delhi in September 2025, S18 Mumbai in February 2026). Exclude them from like-for-like comparisons only; they stay in ordinary totals and rankings.
 
 ## Forecasting guidance
 Forecast at daily grain with a weekly season. Always compare a model against a seasonal-naive baseline on a recent holdout; if the model does not beat the baseline, use the baseline.
