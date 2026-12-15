@@ -58,7 +58,8 @@ def score(item: dict[str, Any], ans: Any, rp: RetailPulse) -> dict[str, Any]:
     out: dict[str, Any] = {"id": item["id"], "type": kind, "plan": ans.plan,
                            "grounded": not ans.unverified_numbers, "latency_s": ans.latency_s,
                            "llm_calls": ans.llm_calls, "tokens": ans.input_tokens + ans.output_tokens}
-    expected_plan = {"sql": ["sql"], "knowledge": ["knowledge"], "forecast": ["forecast"]}.get(kind, item.get("gold_plan"))
+    # An explicit gold_plan wins: e.g. a SQL question naming a KPI is routed knowledge -> sql by design.
+    expected_plan = item.get("gold_plan") or {"sql": ["sql"], "knowledge": ["knowledge"], "forecast": ["forecast"]}.get(kind)
     out["route_ok"] = ans.plan == expected_plan
     if "gold_sql" in item:
         gold = rp.wh.run(item["gold_sql"]).rows

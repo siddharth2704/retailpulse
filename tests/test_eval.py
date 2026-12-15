@@ -26,3 +26,13 @@ def test_every_gold_query_runs(db_path: Path) -> None:
     for item in items:
         if "gold_sql" in item:
             wh.run(item["gold_sql"])
+
+
+def test_routing_uses_gold_plan_when_present() -> None:
+    from types import SimpleNamespace
+
+    ans = SimpleNamespace(plan=["knowledge", "sql"], unverified_numbers=[], latency_s=0.0, llm_calls=0,
+                          input_tokens=0, output_tokens=0, steps=[], answer="", sql_attempts=0)
+    labelled = {"id": "x", "type": "sql", "gold_plan": ["knowledge", "sql"]}
+    assert run_eval.score(labelled, ans, None)["route_ok"]
+    assert not run_eval.score({"id": "y", "type": "sql"}, ans, None)["route_ok"]
