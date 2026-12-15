@@ -112,3 +112,14 @@ def test_grounding_check_flags_invented_numbers() -> None:
 def test_grounding_accepts_exact_and_lakh_forms_of_table_values() -> None:
     evidence = "| S16 | 1619873.45 |"
     assert unverified_numbers("S16 made 1,619,873.45 INR, about 16.2 lakh or 1.62 million.", evidence) == []
+
+
+def test_knowledge_citations_in_cjk_brackets_are_recorded(settings: Settings) -> None:
+    model = ScriptedModel({
+        "router": router(["knowledge"]),
+        "knowledge": "Central merchandising approves network-wide promotions【promo_playbook#Approval】.",
+    })
+    ans = RetailPulse(settings, model).ask("Who has to approve a network-wide promotion?")
+    step = ans.steps[0]
+    assert step["ok"] and "promo_playbook#Approval" in step["detail"]["citations"]
+    assert "[promo_playbook#Approval]" in ans.answer and "【" not in ans.answer

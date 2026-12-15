@@ -72,7 +72,7 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -e ".[dev,app]"
 cp .env.example .env    # add GROQ_API_KEY, then: export $(cat .env | xargs)  (or set it in your shell)
 make data               # builds data/retail.duckdb (about 2 s)
-make test               # 31 tests, no API key needed (LLM is scripted in tests)
+make test               # 32 tests, no API key needed (LLM is scripted in tests)
 python -m retailpulse "Which 5 stores had the highest shop revenue in October 2026?" --trace
 make app                # Streamlit demo
 ```
