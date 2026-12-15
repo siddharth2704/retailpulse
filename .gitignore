@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+.env
+data/*.duckdb
+data/*.duckdb.wal
+mlflow.db
+mlruns/
+mlartifacts/
+eval/results/
+.pytest_cache/
+.ruff_cache/
