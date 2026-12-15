@@ -77,6 +77,8 @@ python -m retailpulse "Which 5 stores had the highest shop revenue in October 20
 make app                # Streamlit demo
 ```
 
+Without `make` (Windows): `python -m retailpulse.data_gen`, `pytest -q`, `python eval/run_eval.py`, `streamlit run app.py`, `mlflow ui --backend-store-uri sqlite:///mlflow.db`. Set the key with `$env:GROQ_API_KEY="..."` in PowerShell.
+
 ## Project layout
 
 ```
