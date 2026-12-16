@@ -63,7 +63,19 @@ make eval      # writes eval/results/<timestamp>.json and logs to MLflow (experi
 make ui        # MLflow UI at http://127.0.0.1:5000
 ```
 
-Results with `openai/gpt-oss-120b` on Groq: _run `make eval` and paste the summary here._
+Results on the 25 questions, model `openai/gpt-oss-120b` on Groq (temperature 0):
+
+| Metric | Run 1, as recorded<br/>2026-12-15 | Run 1, re-scored<br/>(saved answers, no API calls) | Run 2<br/>2026-12-16 |
+|---|---|---|---|
+| Routing accuracy | 0.68 | 0.96 | 0.88 |
+| SQL execution accuracy | 0.722 | 0.722 | 1.00 |
+| Knowledge citation accuracy | 0.00 | 1.00 | 1.00 |
+| Forecast request accuracy | 1.00 | 1.00 | 1.00 |
+| Grounded rate | 0.92 | not re-scorable | 1.00 |
+
+- **Run 1, re-scored** applies the corrected labels and matcher to run 1's saved answers. Seven SQL questions that name a KPI now expect the plan `knowledge -> sql`, which is what the router prompt asks for. The citation check also accepts `【doc#section】`, which gpt-oss writes instead of `[doc#section]`. Grounded rate cannot be re-scored, because the number formatting the model saw has since changed.
+- Run 2's fixes were based on run 1's failures on this same question set, so run 2 is not a held-out measurement. The fixes were: exact figures instead of scientific notation in query results, citation brackets, and SQL prompt rules on table grain and on excluding new stores only for like-for-like comparisons.
+- Run 2 misrouted three questions. It planned `sql` alone for q03, where the label is `knowledge -> sql`, and `knowledge -> sql` for q09 and q10, where the label is `sql`.
 
 ## Quickstart
 
